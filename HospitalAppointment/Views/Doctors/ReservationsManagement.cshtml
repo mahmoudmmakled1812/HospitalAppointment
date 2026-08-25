@@ -1,0 +1,35 @@
+﻿@model List<HospitalAppointment.Models.Appointment>
+@{
+    ViewData["Title"] = "Reservations Management";
+}
+
+<h1>Reservations Management</h1>
+
+@if (Model == null || !Model.Any())
+{
+    <p>No reservations yet.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Doctor Name</th>
+                <th>Patient Name</th>
+                <th>Appointment Date</th>
+                <th>Appointment Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var appointment in Model)
+            {
+                <tr>
+                    <td>@appointment.DoctorName</td>
+                    <td>@appointment.PatientName</td>
+                    <td>@appointment.AppointmentDate</td>
+                    <td>@appointment.AppointmentTime</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

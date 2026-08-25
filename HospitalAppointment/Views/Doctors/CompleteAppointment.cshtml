@@ -1,0 +1,84 @@
+﻿@{
+    ViewData["Title"] = "Complete Appointment";
+    string doctorName = ViewBag.DoctorName;
+}
+
+<h1>Complete Appointment with @doctorName</h1>
+
+<form id="appointmentForm" method="post" action="#">
+    <div class="form-group">
+        <label for="patientName">Patient Name:</label>
+        <input type="text" class="form-control" id="patientName" name="patientName" required>
+    </div>
+    <div class="form-group">
+        <label for="appointmentDate">Appointment Date:</label>
+        <input type="date" class="form-control" id="appointmentDate" name="appointmentDate" required>
+    </div>
+    <div class="form-group">
+        <label for="appointmentTime">Appointment Time:</label>
+        <input type="time" class="form-control" id="appointmentTime" name="appointmentTime" required>
+    </div>
+    <br />
+    <button type="submit" class="btn btn-primary" id="submitBtn">Complete Appointment</button>
+</form>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="successModalLabel">Appointment Completed</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Your appointment has been successfully completed. Thank you!</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var appointmentForm = document.getElementById('appointmentForm');
+            appointmentForm.addEventListener('submit', function(e) {
+                // Prevent the default (native) form submission / page reload
+                e.preventDefault();
+
+                // Let the browser show its built-in "Please fill out this field" messages
+                if (!appointmentForm.checkValidity()) {
+                    appointmentForm.reportValidity();
+                    return;
+                }
+
+                var appointment = {
+                    DoctorName: @Html.Raw(Json.Serialize(doctorName)),
+                    PatientName: document.getElementById('patientName').value,
+                    AppointmentDate: document.getElementById('appointmentDate').value,
+                    AppointmentTime: document.getElementById('appointmentTime').value
+                };
+
+                fetch('@Url.Action("SaveAppointment", "Doctors")', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(appointment)
+                })
+                    .then(function(response) {
+                        if (!response.ok) { throw new Error('Save failed'); }
+                        return response.json();
+                    })
+                    .then(function() {
+                        // Show the success modal after the appointment is saved
+                        var myModal = new bootstrap.Modal(document.getElementById('successModal'), {
+                            backdrop: 'static',
+                            keyboard: false
+                        });
+                        myModal.show();
+                    })
+                    .catch(function() {
+                        alert('Something went wrong while saving your appointment. Please try again.');
+                    });
+            });
+        });
+    </script>
+}
